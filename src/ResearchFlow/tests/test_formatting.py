@@ -20,3 +20,11 @@ def test_indentation_is_removed():
 
 def test_none_becomes_empty_string():
     assert content_to_text(None) == ""
+
+
+def test_empty_list_becomes_empty_string():
+    assert content_to_text([]) == ""
+
+
+def test_blank_string_becomes_empty_string():
+    assert content_to_text("   \n  ") == ""
