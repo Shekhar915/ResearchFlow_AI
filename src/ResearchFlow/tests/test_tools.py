@@ -29,3 +29,17 @@ def test_today_uses_the_current_date(monkeypatch):
 def test_multiple_tools_can_fire_for_one_question():
     result = call_tools({'question': 'How many words are there today?'})
     assert len(result['research_notes']) == 2
+
+
+def test_word_count_of_empty_text_is_zero():
+    assert word_count("") == "The question has 0 words."
+
+
+def test_extract_numbers_keeps_order():
+    assert extract_numbers("7 then 3 then 10") == "Numbers found: 7, 3, 10."
+
+
+def test_call_tools_keeps_existing_notes():
+    result = call_tools({'question': "How many words are here", 'research_notes': ['earlier note']})
+    assert result['research_notes'][0] == 'earlier note'
+    assert len(result['research_notes']) == 2
