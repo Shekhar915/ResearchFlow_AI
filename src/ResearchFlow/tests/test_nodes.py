@@ -91,3 +91,34 @@ def test_invalid_threshold_falls_back_to_default(monkeypatch):
     for bad in ("abc", "-3", ""):
         monkeypatch.setenv("RESEARCH_WORD_THRESHOLD", bad)
         assert read_threshold() == DEFAULT_RESEARCH_WORD_THRESHOLD
+
+
+def test_evaluation_counts_attempts_and_lists_missing_in_order():
+    from ResearchFlow.nodes.evaluation import evaluate_analysis
+
+    result = evaluate_analysis({'analysis': 'Main Finding: x. Limitations: y.', 'analysis_attempts': 1})
+    assert result['analysis_attempts'] == 2
+    assert result['missing_sections'] == ['Important Observation', 'Final Conclusion']
+    assert result['analysis_complete'] is False
+
+
+def test_evaluation_treats_missing_analysis_as_incomplete():
+    from ResearchFlow.nodes.evaluation import REQUIRED_SECTIONS, evaluate_analysis
+
+    result = evaluate_analysis({})
+    assert result['missing_sections'] == list(REQUIRED_SECTIONS)
+    assert result['analysis_attempts'] == 1
+
+
+def test_threshold_of_zero_is_allowed(monkeypatch):
+    from ResearchFlow.nodes.question import read_threshold
+
+    monkeypatch.setenv("RESEARCH_WORD_THRESHOLD", "0")
+    assert read_threshold() == 0
+
+
+def test_unset_threshold_uses_default(monkeypatch):
+    from ResearchFlow.nodes.question import DEFAULT_RESEARCH_WORD_THRESHOLD, read_threshold
+
+    monkeypatch.delenv("RESEARCH_WORD_THRESHOLD", raising=False)
+    assert read_threshold() == DEFAULT_RESEARCH_WORD_THRESHOLD
