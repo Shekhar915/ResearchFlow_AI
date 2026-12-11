@@ -61,3 +61,12 @@ def test_unknown_node_gets_a_generic_status_label(monkeypatch):
     monkeypatch.setattr(svc, "main_graph", _FakeGraph([_update("custom_step")]))
     events = list(svc.stream_research_events("What is LangGraph?"))
     assert events == [("status", "Finished custom_step")]
+
+
+def test_stream_research_yields_only_answer_text(monkeypatch):
+    monkeypatch.setattr(svc, "main_graph", _FakeGraph([
+        _update("analyze_question", research_required=False),
+        _chunk("Only "),
+        _chunk("text"),
+    ]))
+    assert list(svc.stream_research("What is LangGraph?")) == ["Only ", "text"]
