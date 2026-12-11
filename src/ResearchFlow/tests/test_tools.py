@@ -47,3 +47,13 @@ def test_call_tools_keeps_existing_notes():
 
 def test_word_count_uses_singular_for_one_word():
     assert word_count("hello") == "The question has 1 word."
+
+
+def test_tool_triggers_are_lowercase_because_questions_are_lowercased():
+    for triggers, _ in tool_call.TOOLS.values():
+        assert all(t == t.lower() for t in triggers)
+
+
+def test_call_tools_is_case_insensitive():
+    result = call_tools({'question': "HOW MANY WORDS are in this"})
+    assert any('words' in note for note in result['research_notes'])
