@@ -41,3 +41,15 @@ def test_question_at_the_limit_is_accepted():
     from ResearchFlow.services.research_service import MAX_QUESTION_CHARS
 
     assert len(validate_question("a" * MAX_QUESTION_CHARS)) == MAX_QUESTION_CHARS
+
+
+def test_message_text_ignores_empty_and_non_text_parts():
+    parts = [{'type': 'image', 'url': 'x'}, {'type': 'text', 'text': ''}, {'type': 'text', 'text': 'ok'}]
+    assert message_text(parts) == ['ok']
+    assert message_text('') == []
+    assert message_text(None) == []
+
+
+def test_whitespace_only_question_is_rejected():
+    with pytest.raises(ValueError):
+        validate_question(" \t\n ")
