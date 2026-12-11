@@ -37,3 +37,12 @@ def test_final_answer_is_used_when_nothing_was_streamed(monkeypatch):
     ]))
     events = list(svc.stream_research_events("What is LangGraph?"))
     assert events[-1] == ("token", "Whole answer")
+
+
+def test_fallback_is_skipped_when_tokens_were_streamed(monkeypatch):
+    monkeypatch.setattr(svc, "main_graph", _FakeGraph([
+        _chunk("Streamed"),
+        _update("answer", final_answer="Streamed"),
+    ]))
+    tokens = [t for k, t in svc.stream_research_events("What is LangGraph?") if k == "token"]
+    assert tokens == ["Streamed"]
