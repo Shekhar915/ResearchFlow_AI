@@ -28,3 +28,12 @@ def test_empty_list_becomes_empty_string():
 
 def test_blank_string_becomes_empty_string():
     assert content_to_text("   \n  ") == ""
+
+
+def test_inner_code_fence_is_kept():
+    text = "Intro\n```python\nprint(1)\n```\nOutro"
+    assert content_to_text(text) == text
+
+
+def test_non_text_parts_are_skipped():
+    assert content_to_text([{'type': 'image', 'url': 'x'}, 'kept']) == "kept"
