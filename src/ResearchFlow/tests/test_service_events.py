@@ -55,3 +55,9 @@ def test_tokens_from_other_nodes_are_ignored(monkeypatch):
     ]))
     tokens = [t for k, t in svc.stream_research_events("What is LangGraph?") if k == "token"]
     assert tokens == ["Visible"]
+
+
+def test_unknown_node_gets_a_generic_status_label(monkeypatch):
+    monkeypatch.setattr(svc, "main_graph", _FakeGraph([_update("custom_step")]))
+    events = list(svc.stream_research_events("What is LangGraph?"))
+    assert events == [("status", "Finished custom_step")]
