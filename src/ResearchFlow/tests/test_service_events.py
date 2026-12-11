@@ -46,3 +46,12 @@ def test_fallback_is_skipped_when_tokens_were_streamed(monkeypatch):
     ]))
     tokens = [t for k, t in svc.stream_research_events("What is LangGraph?") if k == "token"]
     assert tokens == ["Streamed"]
+
+
+def test_tokens_from_other_nodes_are_ignored(monkeypatch):
+    monkeypatch.setattr(svc, "main_graph", _FakeGraph([
+        _chunk("internal notes", node="research"),
+        _chunk("Visible", node="answer"),
+    ]))
+    tokens = [t for k, t in svc.stream_research_events("What is LangGraph?") if k == "token"]
+    assert tokens == ["Visible"]
