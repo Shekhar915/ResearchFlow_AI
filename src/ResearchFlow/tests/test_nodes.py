@@ -122,3 +122,11 @@ def test_unset_threshold_uses_default(monkeypatch):
 
     monkeypatch.delenv("RESEARCH_WORD_THRESHOLD", raising=False)
     assert read_threshold() == DEFAULT_RESEARCH_WORD_THRESHOLD
+
+
+def test_required_sections_are_the_four_report_headings():
+    from ResearchFlow.nodes.evaluation import REQUIRED_SECTIONS
+
+    assert REQUIRED_SECTIONS == (
+        "Main Finding", "Important Observation", "Limitations", "Final Conclusion",
+    )
