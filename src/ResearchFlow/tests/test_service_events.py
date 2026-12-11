@@ -29,3 +29,11 @@ def test_tokens_and_status_events_are_yielded(monkeypatch):
     events = list(svc.stream_research_events("What is LangGraph?"))
     assert events[0] == ("status", "Analyzed the question")
     assert [t for k, t in events if k == "token"] == ["Hello ", "world"]
+
+
+def test_final_answer_is_used_when_nothing_was_streamed(monkeypatch):
+    monkeypatch.setattr(svc, "main_graph", _FakeGraph([
+        _update("answer", final_answer="Whole answer"),
+    ]))
+    events = list(svc.stream_research_events("What is LangGraph?"))
+    assert events[-1] == ("token", "Whole answer")
