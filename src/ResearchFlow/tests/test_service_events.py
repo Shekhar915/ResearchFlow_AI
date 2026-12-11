@@ -1,0 +1,31 @@
+from types import SimpleNamespace
+
+from ResearchFlow.services import research_service as svc
+
+
+class _FakeGraph:
+    def __init__(self, events):
+        self.events = events
+
+    def stream(self, state, stream_mode=None):
+        yield from self.events
+
+
+def _chunk(text, node="answer"):
+    return ("messages", (SimpleNamespace(content=text), {"langgraph_node": node}))
+
+
+def _update(node, **data):
+    return ("updates", {node: data})
+
+
+def test_tokens_and_status_events_are_yielded(monkeypatch):
+    monkeypatch.setattr(svc, "main_graph", _FakeGraph([
+        _update("analyze_question", research_required=False),
+        _chunk("Hello "),
+        _chunk("world"),
+        _update("answer", final_answer="Hello world"),
+    ]))
+    events = list(svc.stream_research_events("What is LangGraph?"))
+    assert events[0] == ("status", "Analyzed the question")
+    assert [t for k, t in events if k == "token"] == ["Hello ", "world"]
