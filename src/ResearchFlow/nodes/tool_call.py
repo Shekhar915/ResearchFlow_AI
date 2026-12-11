@@ -5,7 +5,8 @@ from ResearchFlow.state.research_state import Research_state
 
 
 def word_count(text: str) -> str:
-    return f"The question has {len(text.split())} words."
+    count = len(text.split())
+    return f"The question has {count} {'word' if count == 1 else 'words'}."
 
 
 def today(text: str) -> str:

@@ -43,3 +43,7 @@ def test_call_tools_keeps_existing_notes():
     result = call_tools({'question': "How many words are here", 'research_notes': ['earlier note']})
     assert result['research_notes'][0] == 'earlier note'
     assert len(result['research_notes']) == 2
+
+
+def test_word_count_uses_singular_for_one_word():
+    assert word_count("hello") == "The question has 1 word."
